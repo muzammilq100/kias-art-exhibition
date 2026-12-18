@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#0d0907">
+<title>While It's Still Warm · Art Exhibition at KIAS</title>
+<meta name="claude:search" content="A swipe-through invitation to an art exhibition of oil paintings at KIAS Specialty Coffee, Islamabad. It opens with the KIAS lightbox sign flickering on, pans down to a painting of the café in an ornate gilt frame that grows into the real café, and a 3D kraft KIAS takeaway cup that spins, flips and arcs between every scene. A painted coronation completes, a portrait comes to life at a café table, a 3D Creation of Adam sculpture parts to hold the cup, and guests write their name on the cup to book it.">
+<meta name="description" content="An evening of oil paintings by Muzammil at KIAS Specialty Coffee, Islamabad. A cup is being kept warm for you.">
+<link rel="preload" href="img/machine.webp" as="image">
+<link rel="preload" href="img/machine-fill.webp" as="image">
+<link rel="preload" href="img/sign-off.webp" as="image">
+<link rel="preload" href="img/sign-on.webp" as="image">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/three-bundle.js">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:ISerif;src:url(fonts/iserif.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:ISerif;src:url(fonts/iserif-i.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/jbmono.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Marcellus;src:url(fonts/marcellus.woff2) format('woff2');font-weight:400;font-display:block}
+@font-face{font-family:Caveat;src:url(fonts/caveat-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+:root{--u:4px;--esp:#0d0907;--cream:#eadcc7;--ink:#1d130d;--copper:#c98a4f;--txt:#f0e2cd}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--esp);color:var(--txt);font-family:Archivo,'Arial Narrow',sans-serif;overscroll-behavior:none}
+body{touch-action:none}
+#side{position:fixed;inset:0;pointer-events:none;display:none}
+#side .big{position:absolute;left:3vw;bottom:-4vh;font-family:Archivo;font-weight:900;font-stretch:125%;font-size:34vh;line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(234,220,199,.13);letter-spacing:-.02em}
+#side .tl,#side .br{position:absolute;font-family:Mono;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(234,220,199,.55);line-height:1.8}
+#side .tl{left:3vw;top:4vh} #side .br{right:3vw;bottom:4vh;text-align:right}
+#side .tl b{display:block;font-family:Archivo;font-weight:800;font-stretch:125%;font-size:26px;letter-spacing:-.01em;color:var(--cream);margin-top:6px}
+#side .tl i{font-family:ISerif;font-style:italic;font-weight:400;text-transform:none;font-size:30px;color:var(--copper);letter-spacing:0}
+#stage{position:absolute;left:50%;top:50%;overflow:hidden;background:var(--esp);transform:translate(-50%,-50%);user-select:none;-webkit-user-select:none}
+.framed #stage{border-radius:4px;box-shadow:0 0 0 1px rgba(234,220,199,.08),0 40px 120px rgba(0,0,0,.7)}
+.layer{position:absolute;inset:0;will-change:transform;overflow:hidden}
+.abs{position:absolute;display:block;max-width:none}
+.wall{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 38%,#33231a 0%,#17100b 55%,#0d0907 100%)}
+.gilt{position:absolute;border-style:solid;border-color:transparent;border-image-source:url(img/frame.webp);border-image-slice:114;border-image-repeat:round;filter:drop-shadow(0 calc(var(--u)*4) calc(var(--u)*5) rgba(0,0,0,.75))}
+.win{position:absolute;overflow:hidden;background:#000}
+.win::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 calc(var(--u)*3) rgba(0,0,0,.8);pointer-events:none}
+.cream{background:var(--cream);color:var(--ink)}
+.cream .num{position:absolute;right:-2%;bottom:-3%;font-family:Archivo;font-weight:900;font-stretch:125%;font-size:calc(var(--u)*62);line-height:.8;color:transparent;-webkit-text-stroke:1.2px rgba(29,19,13,.13);letter-spacing:-.03em}
+.pad{position:absolute;left:calc(var(--u)*7);right:calc(var(--u)*7)}
+.lab{font-family:Mono;font-size:calc(var(--u)*2.65);letter-spacing:.14em;text-transform:uppercase;opacity:.72}
+.h{font-family:Archivo;font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:calc(var(--u)*10.6);line-height:.92;letter-spacing:-.015em;margin-top:calc(var(--u)*3)}
+.h i{font-family:ISerif;font-style:italic;font-weight:400;text-transform:none;font-stretch:normal;font-size:1.3em;letter-spacing:-.01em;color:var(--copper);line-height:.8}
+.cream .h i{color:#9a5a26}
+.body{font-family:Archivo;font-weight:400;font-size:calc(var(--u)*3.9);line-height:1.42;margin-top:calc(var(--u)*5)}
+.small{font-family:Archivo;font-weight:400;font-size:calc(var(--u)*3.3);line-height:1.45;opacity:.85}
+.rv span{display:inline-block;opacity:.12;transform:translateY(.3em);transition:opacity .6s,transform .6s}
+.in .rv span{opacity:1;transform:none}
+.tags{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*5)}
+.tags span{font-family:Mono;font-size:calc(var(--u)*2.4);letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:calc(var(--u)*1.1) calc(var(--u)*2.6);opacity:.75}
+.marq{position:absolute;left:0;right:0;overflow:hidden;white-space:nowrap;border-top:1px solid rgba(29,19,13,.2);border-bottom:1px solid rgba(29,19,13,.2);padding:calc(var(--u)*2.2) 0}
+.marq div{display:inline-block;animation:mq 22s linear infinite;font-family:Archivo;font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:calc(var(--u)*7)}
+.marq i{font-family:ISerif;font-weight:400;text-transform:none;font-stretch:normal;color:#9a5a26;font-size:1.2em}
+.marq b{font-weight:400;opacity:.45;margin:0 .45em;font-size:.6em;vertical-align:.25em}
+@keyframes mq{to{transform:translateX(-50%)}}
+.shade-top{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(180deg,rgba(13,9,7,.92),rgba(13,9,7,.55) 55%,transparent);pointer-events:none}
+.shade-bot{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(0deg,rgba(13,9,7,.95),rgba(13,9,7,.6) 55%,transparent);pointer-events:none}
+.plaque{position:absolute;background:#efe4d2;color:#2a1d14;padding:calc(var(--u)*1.6) calc(var(--u)*2.6);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.5);font-family:Mono;font-size:calc(var(--u)*2.1);letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.plaque b{display:block;font-family:ISerif;font-style:italic;font-weight:400;text-transform:none;letter-spacing:0;font-size:calc(var(--u)*3.6);line-height:1.1}
+.greet{font-family:ISerif;font-style:italic;font-size:calc(var(--u)*5.6);color:var(--copper);margin-bottom:calc(var(--u)*1);display:none}
+.q{font-family:ISerif;font-style:italic;font-size:calc(var(--u)*6.4);line-height:1.12;margin-top:calc(var(--u)*6);letter-spacing:-.005em}
+.q small{display:block;font-family:Mono;font-style:normal;font-size:calc(var(--u)*2.4);letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-top:calc(var(--u)*2.4)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:calc(var(--u)*7);border-top:1px solid rgba(29,19,13,.25)}
+.stats div{padding-top:calc(var(--u)*2.6)}
+.stats b{display:block;font-family:Archivo;font-weight:800;font-stretch:125%;font-size:calc(var(--u)*7.4);line-height:1}
+.stats span{font-family:Mono;font-size:calc(var(--u)*2.2);letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+.row{display:flex;gap:calc(var(--u)*4);padding:calc(var(--u)*3) 0;border-top:1px solid rgba(29,19,13,.22)}
+.row:last-of-type{border-bottom:1px solid rgba(29,19,13,.22)}
+.row .k{width:calc(var(--u)*18);flex:none;font-family:Mono;font-size:calc(var(--u)*2.5);letter-spacing:.12em;text-transform:uppercase;opacity:.6;padding-top:.35em}
+.row .v{font-family:Archivo;font-weight:600;font-size:calc(var(--u)*4.4);line-height:1.2;max-width:60%}
+.btns{display:flex;gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*5)}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;height:calc(var(--u)*12);font-family:Mono;font-size:calc(var(--u)*2.6);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:1px solid currentColor;color:inherit;background:transparent;border-radius:0}
+.btn.solid{background:var(--copper);border-color:var(--copper);color:var(--esp)}
+.thumbs{display:flex;gap:calc(var(--u)*2);margin-top:calc(var(--u)*3)}
+.thumbs div{flex:1;aspect-ratio:2/3;background-size:cover;background-position:center;box-shadow:0 0 0 calc(var(--u)*.7) #b88c3e,0 calc(var(--u)*1.2) calc(var(--u)*2.4) rgba(0,0,0,.35)}
+#spark{border-radius:50%;background:radial-gradient(circle,rgba(255,250,235,1) 0%,rgba(255,214,150,.75) 18%,rgba(255,170,90,.25) 45%,rgba(255,170,90,0) 70%);mix-blend-mode:screen;pointer-events:none}
+#ring{border-radius:50%;border:1.5px solid rgba(255,226,180,.9);pointer-events:none}
+#gl,#steam,#word{position:absolute;inset:0;pointer-events:none}
+#gl{width:100%;height:100%}
+#word{overflow:visible}
+.half{position:absolute;overflow:hidden;will-change:transform,opacity;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
+.half img{position:absolute;top:0;display:block;max-width:none}
+/* sign */
+.glowS{mix-blend-mode:screen;pointer-events:none}
+/* loader */
+#loader{position:absolute;inset:0;z-index:20;background:#0d0907;display:flex;align-items:center;justify-content:center;transition:opacity .9s ease,visibility .9s}
+#loader.gone{opacity:0;visibility:hidden}
+#lv{position:absolute;inset:0;will-change:transform}
+#loader .lt0{position:absolute;left:calc(var(--u)*6);top:calc(var(--u)*6.5);font-family:Mono;font-size:calc(var(--u)*2.5);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+#loader .lt{position:absolute;left:calc(var(--u)*6);bottom:calc(var(--u)*6.5);font-family:Mono;font-size:calc(var(--u)*2.5);letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+#loader .pc{position:absolute;right:calc(var(--u)*6);bottom:calc(var(--u)*4);font-family:Archivo;font-weight:800;font-stretch:125%;font-size:calc(var(--u)*15);line-height:1;color:var(--cream)}
+#loader .pc sup{font-family:Mono;font-weight:400;font-size:.22em;vertical-align:top;margin-left:.2em;opacity:.7}
+/* chrome */
+#brand{position:absolute;left:calc(var(--u)*6);top:calc(var(--u)*6);display:flex;align-items:center;gap:calc(var(--u)*2);font-family:Mono;font-size:calc(var(--u)*2.4);letter-spacing:.16em;text-transform:uppercase;transition:color .5s;z-index:5;pointer-events:none}
+#brand svg{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4)}
+#tr{position:absolute;right:calc(var(--u)*6);top:calc(var(--u)*6.8);font-family:Mono;font-size:calc(var(--u)*2.4);letter-spacing:.16em;text-transform:uppercase;transition:color .5s;z-index:5;opacity:.75;pointer-events:none}
+#foot{position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);bottom:calc(var(--u)*4.6);z-index:5;transition:color .5s}
+#foot .ln{height:1px;background:currentColor;opacity:.22;position:relative;margin-bottom:calc(var(--u)*2)}
+#foot .ln s{position:absolute;left:0;top:-.5px;height:2px;background:var(--copper);width:0}
+#foot .tx{display:flex;justify-content:space-between;font-family:Mono;font-size:calc(var(--u)*2.4);letter-spacing:.14em;text-transform:uppercase}
+#hint{cursor:pointer;opacity:.85}
+#brand,#tr,#foot{color:var(--txt)}
+.light #brand,.light #tr,.light #foot{color:var(--ink)}
+.light #brand svg{stroke:var(--ink)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#hint i{display:inline-block;font-style:normal;animation:bob 1.6s ease-in-out infinite}
+#grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;z-index:6;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+/* book */
+#book{background:var(--esp)}
+#book .bg{position:absolute;inset:0;background:url(img/facade.webp) center top/cover;filter:brightness(.28) saturate(.85)}
+#book .bg2{position:absolute;inset:0;background:radial-gradient(ellipse 80% 45% at 50% 46%,rgba(201,138,79,.22),transparent 70%),linear-gradient(180deg,rgba(13,9,7,.35),rgba(13,9,7,.8) 55%,rgba(13,9,7,.96))}
+#book .head{position:absolute;top:calc(var(--u)*18);left:calc(var(--u)*7);right:calc(var(--u)*7);transition:opacity .6s}
+#book.done .head{opacity:0}
+#form{position:absolute;left:calc(var(--u)*7);right:calc(var(--u)*7);bottom:calc(var(--u)*14);display:flex;flex-direction:column;gap:calc(var(--u)*2.4);transition:opacity .5s,transform .5s}
+#form input{height:calc(var(--u)*12.5);border-radius:0;border:1px solid rgba(234,220,199,.35);background:rgba(234,220,199,.06);color:#fff8ee;font-family:Caveat;font-weight:600;font-size:calc(var(--u)*6.4);text-align:center;outline:none;padding:0 1em}
+#form input::placeholder{color:rgba(234,220,199,.4)}
+#form input:focus{border-color:var(--copper)}
+#form .btn{flex:none;height:calc(var(--u)*12.5)}
+#book.done #form{opacity:0;transform:translateY(20px);pointer-events:none}
+#ticket{position:absolute;left:50%;top:calc(var(--u)*86);width:calc(var(--u)*62);transform:translate(-50%,40%) rotate(4deg);opacity:0;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .5s,opacity .6s .5s;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55))}
+#book.done #ticket{opacity:1;transform:translate(-50%,0) rotate(-4deg);pointer-events:auto}
+.tk{background:#f7f5f0;overflow:hidden;color:#1c1c1c}
+.tk .ging{height:calc(var(--u)*13);background-color:#f7f5f0;background-image:linear-gradient(90deg,rgba(208,52,58,.55) 50%,transparent 50%),linear-gradient(0deg,rgba(208,52,58,.55) 50%,transparent 50%);background-size:calc(var(--u)*4.4) calc(var(--u)*4.4)}
+.tk .in{padding:calc(var(--u)*3.4) calc(var(--u)*4.4) calc(var(--u)*3.2)}
+.tk .hh{font-family:Archivo;font-weight:800;font-stretch:125%;text-transform:uppercase;font-size:calc(var(--u)*5);letter-spacing:-.01em}
+.tk .b{font-family:Archivo;font-size:calc(var(--u)*3);line-height:1.38;margin-top:calc(var(--u)*1.4);color:#2a2a2a}
+.tk .who{font-family:Caveat;font-weight:600;font-size:calc(var(--u)*6.2);color:#7a2a24;margin-top:calc(var(--u)*1.6);line-height:1}
+.tk .ft{display:flex;justify-content:space-between;align-items:flex-end;margin-top:calc(var(--u)*2.8);font-family:Mono;font-size:calc(var(--u)*2.1);letter-spacing:.08em;text-transform:uppercase;color:#555}
+.tk .ft .n{font-family:ISerif;font-style:italic;font-size:calc(var(--u)*4.2);letter-spacing:0;text-transform:none;color:#333}
+#after{position:absolute;left:calc(var(--u)*7);right:calc(var(--u)*7);bottom:calc(var(--u)*13);opacity:0;transform:translateY(16px);transition:opacity .7s 1.4s,transform .7s 1.4s;pointer-events:none;text-align:center}
+#book.done #after{opacity:1;transform:none;pointer-events:auto}
+#after .note{font-size:calc(var(--u)*3.2);opacity:.85}
+#after .links{margin-top:calc(var(--u)*4);font-family:Mono;font-size:calc(var(--u)*2.4);letter-spacing:.16em;text-transform:uppercase}
+#after .links a{color:inherit;opacity:.75;text-decoration:none;border-bottom:1px solid rgba(234,220,199,.35);padding-bottom:2px}
+#change{background:none;border:0;color:rgba(234,220,199,.55);font-family:Mono;font-size:calc(var(--u)*2.3);letter-spacing:.16em;text-transform:uppercase;margin-top:calc(var(--u)*3);cursor:pointer}
+@media (prefers-reduced-motion:reduce){#hint i,.marq div{animation:none}}
+</style>
+</head>
+<body>
+<div id="side"><div class="tl">An art exhibition<b>WHILE IT'S <i>still warm</i></b>KIAS Specialty Coffee · Islamabad</div><div class="big" id="sideNum">00</div><div class="br">Swipe, scroll<br>or use the arrow keys</div></div>
+
+<main id="stage">
+
+  <!-- 0–2 · the sign lights up · a painting of the café · the real café -->
+  <div class="layer" id="lCafe">
+    <div class="abs" id="pan" style="left:0;top:0;width:100%;height:100%">
+      <div class="abs" id="ext" style="left:0;width:100%;background:#0b0a0b"></div>
+      <img class="abs" id="sOff" src="img/sign-off.webp" alt="The KIAS Specialty Coffee lightbox sign at the café entrance">
+      <img class="abs" id="sOn" src="img/sign-on.webp" alt="" style="opacity:0">
+      <img class="abs glowS" id="sGlow" src="img/sign-glow.webp" alt="" style="opacity:0">
+      <div class="gilt" id="g0"></div>
+      <div class="win" id="w0"><img class="abs" id="i0p" src="img/night-painted.webp" alt=""><img class="abs" id="i0r" src="img/night.webp" alt=""><div class="abs" id="nDark"></div><img class="abs glowS" id="nGlow" src="img/night-glow.webp" alt=""></div>
+      <div class="plaque" id="pl0"><b>KIAS, after hours</b>Art Exhibition · oil on canvas</div>
+    </div>
+    <div class="shade-bot" id="sh0" style="height:50%"></div>
+    <div class="pad" id="t0" style="bottom:calc(var(--u)*17)">
+      <div class="lab">(00) — An art exhibition · You're invited</div>
+      <div class="h" style="font-size:calc(var(--u)*12.4)">While it's<br><i>still warm</i></div>
+      <div class="lab" style="margin-top:calc(var(--u)*3.2);opacity:.85">An exhibition of oil paintings at KIAS Specialty Coffee</div>
+    </div>
+    <div class="pad" id="t1" style="top:calc(var(--u)*19)">
+      <div class="lab">(01) — The exhibition opens</div>
+      <div class="h">Step into<br>the <i>painting.</i></div>
+    </div>
+    <div class="shade-top" id="sh2" style="opacity:0;height:44%"></div>
+    <div class="pad" id="t2" style="top:calc(var(--u)*19)">
+      <div class="lab">(02) — Your table</div>
+      <div class="h">A cup is<br><i>waiting.</i></div>
+      <div class="small" style="margin-top:calc(var(--u)*3.4);max-width:80%">It will follow you through the evening. Keep swiping.</div>
+    </div>
+  </div>
+
+  <!-- 3 · the café -->
+  <div class="layer cream panel" id="lCafeTxt" data-i="3">
+    <div class="num">03</div>
+    <div class="pad" style="top:calc(var(--u)*19)">
+      <div class="lab">(03) — The café becomes a gallery</div>
+      <div class="h">Slow coffee,<br><i>quiet walls.</i></div>
+      <div class="body rv">KIAS Specialty Coffee is where Islamabad slows down: backlit circles, a curved mirror, and coffee made by hand. For one evening its walls become an art exhibition, and the paintings step out of their frames to sit with you.</div>
+    </div>
+    <div class="marq" id="mq" style="top:calc(var(--u)*128)"><div>Espresso<b>✦</b><i>flat white</i><b>✦</b>Cortado<b>✦</b><i>oil on canvas</i><b>✦</b>Spanish latte<b>✦</b><i>one evening</i><b>✦</b>Espresso<b>✦</b><i>flat white</i><b>✦</b>Cortado<b>✦</b><i>oil on canvas</i><b>✦</b>Spanish latte<b>✦</b><i>one evening</i><b>✦</b></div></div>
+  </div>
+
+  <!-- 4 · the coronation -->
+  <div class="layer" id="lCrown">
+    <div class="wall"></div>
+    <div class="abs" id="cGlow" style="opacity:0;background:radial-gradient(ellipse 50% 40% at 50% 50%,rgba(255,206,120,.35),transparent 70%);mix-blend-mode:screen"></div>
+    <div class="gilt" id="g4"></div>
+    <div class="win" id="w4"><canvas class="abs" id="cw"></canvas><img class="abs" id="i4" src="img/crown.webp" alt="Oil painting by Muzammil: two hands lower a jewelled gold crown onto a head" style="display:none"></div>
+    <div class="pad" style="top:calc(var(--u)*19)">
+      <div class="lab">(04) — The crown</div>
+      <div class="h" id="t4h" style="opacity:0;font-size:calc(var(--u)*8.6)">Some things<br>deserve a <i>crown.</i></div>
+    </div>
+  </div>
+
+  <!-- 5 · the exhibition -->
+  <div class="layer cream panel" id="lShow" data-i="5">
+    <div class="num">05</div>
+    <div class="pad" style="top:calc(var(--u)*19)">
+      <div class="lab">(05) — The exhibition</div>
+      <div class="h" style="font-size:calc(var(--u)*12.6)">An art<br><i>exhibition.</i></div>
+      <div class="h" style="font-size:calc(var(--u)*6.2);margin-top:calc(var(--u)*2.4)">Paintings that <i>remember.</i></div>
+      <div class="q rv">“I don't paint what happened. I paint what remained after it happened.”<small>— Muzammil</small></div>
+    </div>
+    <div class="marq" style="bottom:calc(var(--u)*13)"><div>Art exhibition<b>✦</b><i>oil on canvas</i><b>✦</b>Original works<b>✦</b><i>one evening</i><b>✦</b>KIAS<b>✦</b><i>Islamabad</i><b>✦</b>Art exhibition<b>✦</b><i>oil on canvas</i><b>✦</b>Original works<b>✦</b><i>one evening</i><b>✦</b>KIAS<b>✦</b><i>Islamabad</i><b>✦</b></div></div>
+  </div>
+
+  <!-- 6–7 · the hardest gift, coming to life -->
+  <div class="layer" id="lGift">
+    <div class="wall"></div>
+    <div class="gilt" id="g6"></div>
+    <div class="win" id="w6"><img class="abs" id="i6" src="img/the-hardest-gift-i-gave.webp" alt="Oil painting by Muzammil: The Hardest Gift I Gave"></div>
+    <div class="abs" id="vbox" style="opacity:0;overflow:hidden"><video class="abs" id="vid" src="vid/her.mp4" poster="img/her-poster.webp" muted loop playsinline preload="auto" style="left:0;top:0;width:100%;height:100%"></video>
+      <div class="abs" style="left:0;right:0;top:0;height:30%;background:linear-gradient(180deg,#0d0907,rgba(13,9,7,0))"></div>
+      <div class="abs" style="top:0;bottom:0;left:0;width:10%;background:linear-gradient(90deg,rgba(13,9,7,.8),rgba(13,9,7,0))"></div>
+      <div class="abs" style="top:0;bottom:0;right:0;width:10%;background:linear-gradient(270deg,rgba(13,9,7,.8),rgba(13,9,7,0))"></div></div>
+    <div class="shade-bot" id="sh6"></div>
+    <div class="pad" id="t6" style="bottom:calc(var(--u)*17)">
+      <div class="lab">(06) — On the wall</div>
+      <div class="h" style="font-size:calc(var(--u)*8)"><i style="font-size:1.25em;color:var(--txt)">The Hardest Gift I Gave</i></div>
+      <div class="lab" style="margin-top:calc(var(--u)*2.4)">Oil on canvas · 2 × 3 ft</div>
+    </div>
+    <div class="shade-top" id="sh7" style="opacity:0;height:40%"></div>
+    <div class="pad" id="t7" style="top:calc(var(--u)*19)">
+      <div class="lab">(07) — Off the canvas</div>
+      <div class="h">She came<br><i>for coffee.</i></div>
+    </div>
+    <div class="shade-bot" id="sh7b" style="opacity:0;height:26%"></div>
+    <div class="pad small" id="t7b" style="bottom:calc(var(--u)*17)">The paintings won't stay on the walls. Come and see who you'll be sitting beside.</div>
+  </div>
+
+  <!-- 8 · the hands -->
+  <div class="layer" id="lHands">
+    <div class="abs" style="inset:0;background:radial-gradient(ellipse 80% 45% at 50% 48%,#0d1117,#0a0b0d 75%)"></div>
+    <div class="abs" id="spark"></div><div class="abs" id="ring"></div>
+    <div class="pad" style="top:calc(var(--u)*19)">
+      <div class="lab">(08) — The touch</div>
+      <div class="h">Almost<br><i>touching.</i></div>
+    </div>
+    <div class="pad" id="t8b" style="bottom:calc(var(--u)*17)">
+      <div class="small" id="t8s">Two hands, almost touching. Between them, the reason to meet.</div>
+      <div class="lab" style="margin-top:calc(var(--u)*2.4)" id="t8l">After Michelangelo · the Creation of Adam, in the round</div>
+    </div>
+  </div>
+
+  <!-- 9 · the evening -->
+  <div class="layer cream panel" id="lDate" data-i="9">
+    <div class="num">09</div>
+    <div class="pad" style="top:calc(var(--u)*19)">
+      <div class="lab">(09) — The exhibition opening</div>
+      <div class="h">Save<br>a seat<br>at the <i>opening.</i></div>
+      <div style="margin-top:calc(var(--u)*7)">
+        <div class="row"><span class="k">What</span><span class="v">Art exhibition · oil paintings</span></div>
+        <div class="row"><span class="k">When</span><span class="v" id="whenV"></span></div>
+        <div class="row"><span class="k">Where</span><span class="v">KIAS Specialty Coffee, Islamabad</span></div>
+        <div class="row"><span class="k">Entry</span><span class="v">By invitation</span></div>
+      </div>
+      <div class="btns"><a class="btn solid" id="dirBtn" target="_blank" rel="noopener">Directions</a><a class="btn" id="calBtn" style="display:none">Save the date</a></div>
+    </div>
+  </div>
+
+  <!-- 10 · book your cup -->
+  <section class="layer" id="book" aria-label="Book your cup">
+    <div class="bg"></div><div class="bg2"></div>
+    <div class="head">
+      <div class="lab">(10) — The last page</div>
+      <div class="h">Book your<br><i>cup.</i></div>
+      <div class="small" style="margin-top:calc(var(--u)*3)">Write your name and the barista will mark your cup. It will be kept warm for you at the exhibition.</div>
+    </div>
+    <form id="form" autocomplete="off">
+      <input id="nameIn" maxlength="18" placeholder="Your name" aria-label="Your name" enterkeyhint="done">
+      <button class="btn solid" type="submit">Book my cup</button>
+    </form>
+    <div id="ticket"><div class="tk">
+      <div class="ging"></div>
+      <div class="in">
+        <div class="hh">Plot twist</div>
+        <div class="b">You weren't invited by chance. A cup has been marked and kept warm, just for you.</div>
+        <div class="who" id="tkName"></div>
+        <div class="ft"><span>Show this at the counter</span><span class="n">101 of 100</span></div>
+      </div>
+    </div></div>
+    <div id="after">
+      <div class="note" id="afterNote">Your cup is booked. See you before it gets cold.</div>
+      <div class="btns" style="margin-top:calc(var(--u)*3);color:var(--txt)"><a class="btn" id="dirBtn2" target="_blank" rel="noopener">Directions</a><a class="btn" href="https://muzammil-gallery.pages.dev/" target="_blank" rel="noopener">The gallery</a></div>
+      <div class="links"><a href="https://www.instagram.com/muzammil_qureshi/" target="_blank" rel="noopener">@muzammil_qureshi</a></div>
+      <button id="change" type="button">Change name</button>
+    </div>
+  </section>
+
+  <canvas id="gl"></canvas>
+  <canvas id="steam"></canvas>
+  <svg id="word" aria-hidden="true">
+    <defs><filter id="wisp" x="-30%" y="-60%" width="160%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".022 .06" numOctaves="2" seed="7"><animate attributeName="seed" values="7;9;11;7" dur="4s" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation=".9"/></filter></defs>
+    <text id="wordT" text-anchor="middle" font-family="ISerif,Georgia,serif" font-style="italic" fill="#fff8ee" fill-opacity="0" stroke="#fff8ee" stroke-opacity=".85" stroke-width="1" filter="url(#wisp)" stroke-dasharray="600" stroke-dashoffset="600">KIAS</text>
+  </svg>
+
+  <div id="brand"><svg viewBox="-2 -8 38 40" fill="none" stroke="#f0e2cd" stroke-width="1.7" stroke-linejoin="round"><path d="M3 26 C3 15 7 6 12 1 C16 8 17 18 16 26 C15 31 4 31 3 26 Z"/><path d="M18 27 C18 13 21 3 27 -5 C32 4 33 15 32 27 Z"/></svg><span>KIAS</span></div>
+  <div id="tr">Art exhibition</div>
+  <div id="foot"><div class="ln"><s id="prog"></s></div><div class="tx"><span id="lbl">00 / 10 — The sign</span><span id="hint" role="button" tabindex="0"></span></div></div>
+  <div id="grain"></div>
+
+  <div id="loader">
+    <div id="lv"><img class="abs" id="lmA" src="img/machine.webp" alt="A KIAS kraft cup under the espresso machine"><img class="abs" id="lmB" src="img/machine-fill.webp" alt=""><canvas class="abs" id="lcv"></canvas></div>
+    <div class="abs" style="inset:0;background:radial-gradient(ellipse 75% 60% at 50% 55%,transparent 55%,rgba(8,6,5,.75));pointer-events:none"></div>
+    <div class="lt0">(KIAS) — An art exhibition</div>
+    <div class="lt">Pouring your invitation…</div>
+    <div class="pc"><span id="pcN">000</span><sup>%</sup></div>
+  </div>
+</main>
+
+<script type="module">
+import * as THREE from './js/three-bundle.js';
+
+/* ---------- Event details: fill these in ---------- */
+const EVENT = {
+  date: '',            // e.g. '2027-01-16'  (leave empty to show "To be announced")
+  time: '',            // e.g. '18:30'
+  durationHours: 3,
+  title: "While It's Still Warm — paintings by Muzammil at KIAS",
+  place: 'KIAS Specialty Coffee, Islamabad',
+  maps: 'https://www.google.com/maps/search/?api=1&query=KIAS+Specialty+Coffee+Islamabad'
+};
+/* --------------------------------------------------- */
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage'), root=document.documentElement;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const eOut=t=>1-Math.pow(1-t,3);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const lr=(A,B,t)=>({x:lerp(A.x,B.x,t),y:lerp(A.y,B.y,t),w:lerp(A.w,B.w,t),h:lerp(A.h,B.h,t)});
+const D2R=Math.PI/180;
+const CROWN_HI=.06, CROWN_LO=-.014;   // crown starts this far up the canvas, and ends a touch lower than painted
+const LAST=10;
+const LABELS=['The sign','The exhibition','Your table','The gallery café','The crown','The exhibition','On the wall','Off the canvas','The touch','The opening','Your cup'];
+const HINTS=['Swipe ↑ come in','Swipe ↑ step inside','Swipe ↑','Swipe ↑','Swipe ↑','Swipe ↑','Swipe ↑ she wakes','Swipe ↑','Swipe ↑','Swipe ↑ book your cup',''];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+(function(){
+  let when='To be announced';
+  if(EVENT.date){
+    const d=new Date(EVENT.date+'T'+(EVENT.time||'18:00'));
+    when=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'});
+    if(EVENT.time) when+=', '+d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true});
+    const pad=n=>String(n).padStart(2,'0');
+    const f=x=>x.getUTCFullYear()+pad(x.getUTCMonth()+1)+pad(x.getUTCDate())+'T'+pad(x.getUTCHours())+pad(x.getUTCMinutes())+'00Z';
+    const e=new Date(d.getTime()+EVENT.durationHours*3600e3);
+    const b=$('#calBtn'); b.href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(EVENT.title)+'&dates='+f(d)+'/'+f(e)+'&location='+encodeURIComponent(EVENT.place); b.target='_blank'; b.style.display='';
+  }
+  $('#whenV').innerHTML=when; $('#dirBtn').href=EVENT.maps; $('#dirBtn2').href=EVENT.maps;
+})();
+$$('.rv').forEach(el=>{ const small=el.querySelector('small'); const sTxt=small?small.outerHTML:''; if(small) small.remove();
+  el.innerHTML=el.textContent.trim().split(/\s+/).map((w,i)=>`<span style="transition-delay:${(i*0.035).toFixed(3)}s">${w}</span>`).join(' ')+sTxt; });
+
+/* ---------- layout ---------- */
+let SW=0,SH=0,U=4,framed=false; const R={}; let K=[];
+const L={cafe:$('#lCafe'),cafeTxt:$('#lCafeTxt'),crown:$('#lCrown'),show:$('#lShow'),gift:$('#lGift'),hands:$('#lHands'),date:$('#lDate'),book:$('#book')};
+const RANGES=[['cafe',0,2],['cafeTxt',3,3],['crown',4,4],['show',5,5],['gift',6,7],['hands',8,8],['date',9,9],['book',10,10]];
+const PAN=.8;
+function cover(VW,VH){ const s=Math.max(SW/VW,SH/VH); return {x:(SW-VW*s)/2,y:(SH-VH*s)/2,w:VW*s,h:VH*s,s}; }
+function setRect(el,r){ el.style.left=r.x+'px'; el.style.top=r.y+'px'; el.style.width=r.w+'px'; el.style.height=r.h+'px'; }
+const ftOf=w=>w*.15;
+function setFrame(g,win){ const ft=ftOf(win.w); setRect(g,{x:win.x-ft,y:win.y-ft,w:win.w+2*ft,h:win.h+2*ft}); g.style.borderWidth=ft+'px'; }
+const CUPH=1.134/.724;            // cup height / body width
+const upright=(bx,by,w)=>({x:bx,y:by-w*CUPH/2,w});
+function layout(){
+  const vw=innerWidth, vh=innerHeight;
+  framed=vw/vh>.72; document.body.classList.toggle('framed',framed); $('#side').style.display=framed?'block':'none';
+  if(framed){ SH=Math.round(Math.min(vh*.94,940)); SW=Math.round(SH*.5); } else { SW=vw; SH=vh; }
+  U=SW/100; root.style.setProperty('--u',U+'px'); stage.style.width=SW+'px'; stage.style.height=SH+'px';
+  const m=SW*.27; R.big={x:-m,y:-m,w:SW+2*m,h:SH+2*m};
+  // sign photo + café painting
+  R.sg=cover(1080,1380); for(const id of ['#sOff','#sOn','#sGlow']) setRect($(id),R.sg);
+  setRect($('#ext'),{x:0,y:SH-2,w:SW,h:SH*PAN+4});
+  const fw=Math.min(SW*.6,SH*.38*900/1169); R.f0={w:fw,h:fw*1169/900,x:(SW-fw)/2,y:SH*.3};
+  R.c0=cover(900,1169);
+  const pl=$('#pl0'); pl.style.left=Math.min(R.f0.x+R.f0.w-U*18,SW-U*37)+'px'; pl.style.top=(R.f0.y+R.f0.h+ftOf(fw)+U*3+SH*PAN)+'px';
+  // crown painting
+  const cw=Math.min(SW*.58,SH*.41*900/1372); R.fc={x:(SW-cw)/2,y:SH*.315,w:cw,h:cw*1372/900};
+  setRect($('#w4'),R.fc); setFrame($('#g4'),R.fc); setRect($('#cGlow'),{x:R.fc.x-cw*.4,y:R.fc.y,w:cw*1.8,h:cw*1.1});
+  warp.resize(R.fc.w,R.fc.h);
+  // gift painting + video
+  const gw=Math.min(SW*.58,SH*.45*800/1186); R.f6={x:(SW-gw)/2,y:SH*.17,w:gw,h:gw*1186/800}; { const vh=SW*636/720; R.v={x:0,y:SH*.215,w:SW,h:vh,s:SW/720}; } { const sp=.64*R.v.s; R.p6={x:R.v.x+400*R.v.s-430*sp,y:R.v.y+250*R.v.s-325*sp,w:800*sp,h:1186*sp}; R.face={x:400*R.v.s,y:250*R.v.s}; }
+  setRect($('#vbox'),R.v);
+  // hands painting
+  const hs=SW*1.06/1200; R.h={s:hs,w:1200*hs,h:792*hs,x:(SW-1200*hs)/2,y:SH*.5-380*hs}; R.gx=R.h.x+593*hs; R.gy=R.h.y+350*hs;
+
+  $('#mq').style.top=(SH*.66)+'px';
+  // cup keyframes (centre x,y · body width w · yaw/pitch/roll in degrees · rest = sits on a surface)
+  const tw=78*R.c0.s, vw6=92*R.v.s;
+  const ledge=R.f6.y+R.f6.h+ftOf(R.f6.w)+SW*.2;
+  K=[
+    {x:SW*1.5,y:SH*.5,w:SW*.3,yaw:-140,pitch:10,roll:-35},
+    {x:SW*1.5,y:SH*.62,w:SW*.3,yaw:-140,pitch:10,roll:-35},
+    {...upright(R.c0.x+640*R.c0.s,R.c0.y+968*R.c0.s,tw),yaw:-16,pitch:0,roll:0,rest:1},
+    {x:SW*.64,y:SH*.79,w:SW*.46,yaw:30,pitch:9,roll:-9},
+    {x:SW*.84,y:SH*.79,w:SW*.3,yaw:-22,pitch:6,roll:13},
+    {x:SW*.52,y:SH*.62,w:SW*.42,yaw:-25,pitch:8,roll:84},
+    {...upright(SW*.82,Math.min(ledge+SW*.05,SH*.86),SW*.16),yaw:-18,pitch:0,roll:0,rest:1},
+    {...upright(R.v.x+112*R.v.s,R.v.y+604*R.v.s,vw6),yaw:22,pitch:0,roll:0,rest:1},
+    {x:R.gx,y:R.gy+SW*.02,w:SW*.2,yaw:0,pitch:6,roll:0,still:1},
+    {x:SW*.77,y:SH*.2,w:SW*.27,yaw:35,pitch:12,roll:-12},
+    {x:SW*.5,y:SH*.5,w:SW*.4,yaw:0,pitch:0,roll:0}
+  ];
+  gl3.resize(); steamResize();
+}
+/* transitions between scene i and i+1: arc (fraction of SH, negative = up), yaw spins, pitch flips, roll turns */
+const TR=[{},{arc:-.18,spin:-1},{arc:-.2,flip:1},{arc:.08,spin:-1},{arc:-.14,spin:1},{arc:-.2,spin:-1},{arc:-.15,spin:1},{arc:-.1},{arc:-.16,spin:1},{arc:.1,spin:1}];
+
+/* ---------- coronation warp (WebGL) ---------- */
+const warp=(function(){
+  const cv=$('#cw'); const g=cv.getContext('webgl',{premultipliedAlpha:false,antialias:false});
+  if(!g){ $('#i4').style.display='block'; cv.style.display='none'; return {resize(){},draw(){},ok:false}; }
+  const vs=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+  const fs=`precision mediump float;varying vec2 v;uniform sampler2D a,b,w;uniform float d,e;void main(){float k=texture2D(w,v).r*smoothstep(.0,.14,v.y);vec2 s=vec2(v.x,clamp(v.y+d*k,.025,1.));gl_FragColor=vec4(mix(texture2D(a,s).rgb,texture2D(b,s).rgb,e),1.);}`;
+  const sh=(t,src)=>{const s=g.createShader(t);g.shaderSource(s,src);g.compileShader(s);return s;};
+  const pr=g.createProgram(); g.attachShader(pr,sh(g.VERTEX_SHADER,vs)); g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs)); g.linkProgram(pr); g.useProgram(pr);
+  const bf=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,bf); g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);
+  const loc=g.getAttribLocation(pr,'p'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
+  const tex=[]; let ready=0;
+  ['img/crown.webp','img/crown.webp','img/crown-w.png'].forEach((src,i)=>{ const t=g.createTexture(); tex[i]=t; const im=new Image(); im.onload=()=>{ g.activeTexture(g.TEXTURE0+i); g.bindTexture(g.TEXTURE_2D,t);
+    g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im); for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D,k,v); ready++; dirty=true; }; im.src=src; });
+  g.uniform1i(g.getUniformLocation(pr,'a'),0); g.uniform1i(g.getUniformLocation(pr,'b'),1); g.uniform1i(g.getUniformLocation(pr,'w'),2);
+  const ud=g.getUniformLocation(pr,'d'), ue=g.getUniformLocation(pr,'e'); let dirty=true, lastD=-1, lastE=-1;
+  return { ok:true,
+    resize(w,h){ const r=Math.min(2,devicePixelRatio||1); cv.width=Math.round(w*r); cv.height=Math.round(h*r); cv.style.width=w+'px'; cv.style.height=h+'px'; g.viewport(0,0,cv.width,cv.height); dirty=true; },
+    draw(d,e){ if(ready<3) return; if(!dirty&&Math.abs(d-lastD)<1e-5&&Math.abs(e-lastE)<1e-4) return; g.uniform1f(ud,d); g.uniform1f(ue,e); g.drawArrays(g.TRIANGLE_STRIP,0,4); lastD=d; lastE=e; dirty=false; } };
+})();
+
+/* ---------- 3D: the KIAS cup and the Creation of Adam hands ---------- */
+const gl3=(function(){
+  const cv=$('#gl'); let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,premultipliedAlpha:true}); }catch(e){ return {resize(){},render(){},ok:false}; }
+  renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+  const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(28,1,10,20000);
+  const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new THREE.RoomEnvironment(),.04).texture; scene.environmentIntensity=.55;
+  const key=new THREE.DirectionalLight(0xffe2c0,2.2); key.position.set(-500,800,700); scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffc68a,1.4); rim.position.set(600,300,-500); scene.add(rim);
+  const fill=new THREE.HemisphereLight(0xfff1e0,0x2a1a10,.55); scene.add(fill);
+  // cup
+  const cupG=new THREE.Group(), cupIn=new THREE.Group(); cupG.add(cupIn); scene.add(cupG); cupG.visible=false;
+  let kraftMat=null, baseImg=null, cupMats=[];
+  // contact shadow
+  const sc=document.createElement('canvas'); sc.width=128; sc.height=32; { const c=sc.getContext('2d'), g=c.createRadialGradient(64,16,0,64,16,64); g.addColorStop(0,'rgba(0,0,0,.75)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.setTransform(1,0,0,.25,0,12); c.fillStyle=g; c.fillRect(0,0,128,128); }
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,opacity:0}));
+  shadow.renderOrder=-1; scene.add(shadow);
+  // hands
+  const handsG=new THREE.Group(), handsIn=new THREE.Group(); handsG.add(handsIn); scene.add(handsG); handsG.visible=false;
+  const skin=new THREE.MeshPhysicalMaterial({color:0xbf8a6e,vertexColors:true,roughness:.6,metalness:0,sheen:.35,sheenColor:new THREE.Color(0xff9a78),sheenRoughness:.55,clearcoat:.06,clearcoatRoughness:.5,transparent:true,opacity:0,envMapIntensity:.6});
+  let HL=null,HR=null;
+  const GAP=new THREE.Vector3(-.0128,-.0082,-.176), HW=1.94;
+  const loader=new THREE.GLTFLoader(); loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+  const loads=[];
+  // models ship as JSON {g: glTF, b: base64 binary}; rebuilt into a GLB in memory
+  function loadPacked(url,ok,fail){ fetch(url).then(r=>r.json()).then(o=>{
+      const bin=Uint8Array.from(atob(o.b),c=>c.charCodeAt(0));
+      let js=new TextEncoder().encode(JSON.stringify(o.g)); const jl=Math.ceil(js.length/4)*4, bl=Math.ceil(bin.length/4)*4;
+      const buf=new ArrayBuffer(12+8+jl+8+bl), dv=new DataView(buf), u8=new Uint8Array(buf);
+      dv.setUint32(0,0x46546C67,true); dv.setUint32(4,2,true); dv.setUint32(8,buf.byteLength,true);
+      dv.setUint32(12,jl,true); dv.setUint32(16,0x4E4F534A,true); u8.fill(32,20,20+jl); u8.set(js,20);
+      dv.setUint32(20+jl,bl,true); dv.setUint32(24+jl,0x004E4942,true); u8.set(bin,28+jl);
+      loader.parse(buf,'',ok,fail); }).catch(fail); }
+  loads.push(new Promise(res=>loadPacked('models/cup.json',g=>{
+    const m=g.scene; m.position.y=-1.134/2; cupIn.add(m);
+    m.traverse(o=>{ if(o.isMesh){ o.material.envMapIntensity=1; cupMats.push(o.material); if(o.material.name==='Kraft'){ kraftMat=o.material; kraftMat.color.set(0xffffff); } } });
+    writeName(''); res(); },()=>res())));
+  loads.push(new Promise(res=>loadPacked('models/hands.json',g=>{
+    const ms=[]; g.scene.traverse(o=>{ if(o.isMesh){ o.material=skin; ms.push(o); } });
+    ms.forEach(o=>{ o.userData.x0=o.position.x; const b=new THREE.Box3().setFromObject(o); o.userData.cx=(b.min.x+b.max.x)/2; });
+    ms.sort((a,b)=>a.userData.cx-b.userData.cx); HL=ms[0]; HR=ms[ms.length-1];
+    handsIn.add(g.scene); handsIn.position.copy(GAP).multiplyScalar(-1); res(); },()=>res())));
+  const ready=Promise.all(loads).then(()=>{ cupG.visible=true; });
+  // the name on the cup: redraw the kraft print with the guest's name in barista marker
+  const nameCanvas=document.createElement('canvas'); let nameTex=null;
+  function writeName(name){
+    if(!kraftMat) return;
+    const go=()=>{ nameCanvas.width=2048; nameCanvas.height=1024; const c=nameCanvas.getContext('2d'); c.drawImage(baseImg,0,0,2048,1024);
+      if(name){ c.save(); c.translate(1024,790); c.rotate(-.05); c.font='600 120px Caveat'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='rgba(32,22,18,.9)'; c.fillText(name,0,0); c.restore(); }
+      if(!nameTex){ nameTex=new THREE.CanvasTexture(nameCanvas); nameTex.flipY=false; nameTex.colorSpace=THREE.SRGBColorSpace; nameTex.anisotropy=4; kraftMat.map=nameTex; kraftMat.needsUpdate=true; }
+      nameTex.needsUpdate=true; };
+    const fontOk=document.fonts&&document.fonts.load?document.fonts.load('600 120px Caveat'):Promise.resolve();
+    if(baseImg&&baseImg.complete) fontOk.then(go,go); else { baseImg=new Image(); baseImg.onload=()=>fontOk.then(go,go); baseImg.src='img/cup-tex.webp'; }
+  }
+  const tmpV=new THREE.Vector3();
+  return { ok:true, ready, cupG, handsG, writeName, shadow,
+    resize(){ const r=Math.min(2,devicePixelRatio||1); renderer.setPixelRatio(r); renderer.setSize(SW,SH,false); cam.aspect=SW/SH; cam.position.set(0,0,(SH/2)/Math.tan(14*D2R)); cam.near=10; cam.far=cam.position.z*3; cam.updateProjectionMatrix(); },
+    setCup(c,op,sq){ const s=c.w/.724; cupG.position.set(c.x-SW/2,SH/2-c.y,0); cupG.scale.set(s*(1+sq*.5),s*(1-sq),s*(1+sq*.5));
+      cupG.rotation.set(c.pitch*D2R,c.yaw*D2R,c.roll*D2R,'ZXY'); cupMats.forEach(m=>{ m.transparent=op<.999; m.opacity=op; }); cupG.visible=op>.01; },
+    setShadow(x,y,w,o){ shadow.position.set(x-SW/2,SH/2-y,-w*.3); shadow.scale.set(w*1.5,w*.38,1); shadow.material.opacity=o; shadow.visible=o>.01; },
+    setHands(o,rotY,sep,oy){ handsG.visible=o>.01&&!!HL; skin.opacity=o; skin.depthWrite=o>.6; const s=SW*.98/HW; handsG.position.set(R.gx-SW/2,SH/2-R.gy-oy,0); handsG.scale.setScalar(s); handsG.rotation.y=rotY;
+      if(HL){ HL.position.x=HL.userData.x0-sep/s; HR.position.x=HR.userData.x0+sep/s; } },
+    project(local){ tmpV.copy(local); cupIn.localToWorld(tmpV); return {x:tmpV.x+SW/2,y:SH/2-tmpV.y}; },
+    upY(){ tmpV.set(0,1,0).applyQuaternion(cupG.quaternion); return tmpV.y; },
+    light(k){ renderer.toneMappingExposure=k; },
+    render(){ renderer.render(scene,cam); } };
+})();
+
+/* ---------- steam ---------- */
+const cv=$('#steam'), cx=cv.getContext('2d'); let DPR=1;
+const sprite=document.createElement('canvas'); sprite.width=sprite.height=128;
+{ const g=sprite.getContext('2d'), r=g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'rgba(255,248,238,1)'); r.addColorStop(.4,'rgba(255,246,234,.45)'); r.addColorStop(1,'rgba(255,244,230,0)'); g.fillStyle=r; g.fillRect(0,0,128,128); }
+function steamResize(){ DPR=Math.min(2,devicePixelRatio||1); cv.width=SW*DPR; cv.height=SH*DPR; }
+const parts=[]; let T=0;
+function emit(x,y,w,rate,dt,alpha){ let n=rate*dt*(reduce?.4:1);
+  while(n>0){ if(Math.random()<n) parts.push({x:x+(Math.random()-.5)*w*.3,y,r:w*(.12+Math.random()*.1),g:w*(.12+Math.random()*.16),vy:-w*(.5+Math.random()*.5),life:0,max:2+Math.random()*1.3,s:Math.random()*6.28,a:alpha*(.6+Math.random()*.6),wv:w*(.08+Math.random()*.12)}); n-=1; }
+  if(parts.length>110) parts.splice(0,parts.length-110); }
+function drawSteam(dt){ cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,SW,SH);
+  for(let i=parts.length-1;i>=0;i--){ const q=parts[i]; q.life+=dt; if(q.life>q.max){parts.splice(i,1);continue;}
+    const t=q.life/q.max; q.y+=q.vy*dt; q.x+=Math.sin(T*1.1+q.s+t*3)*q.wv*dt; q.r+=q.g*dt;
+    const a=q.a*Math.sin(Math.PI*t)*(1-t*.3); if(a<=.002) continue; cx.globalAlpha=a; cx.drawImage(sprite,q.x-q.r,q.y-q.r*1.3,q.r*2,q.r*2.6); }
+  cx.globalAlpha=1; }
+
+/* ---------- swipe engine ---------- */
+let p=0,target=0,touching=false,base=0,y0=0,snapTimer=0,locked=true;
+const isUI=el=>el&&el.closest&&el.closest('input,button,a,form,#ticket,#after');
+function go(n){ if(locked) return; target=clamp(Math.round(n),0,LAST); }
+stage.addEventListener('touchstart',e=>{ if(locked||isUI(e.target)) return; touching=true; base=target; y0=e.touches[0].clientY; },{passive:true});
+stage.addEventListener('touchmove',e=>{ if(!touching) return; e.preventDefault(); target=clamp(base+(y0-e.touches[0].clientY)/(SH*.55),0,LAST); },{passive:false});
+stage.addEventListener('touchend',()=>{ if(!touching) return; touching=false; const r=Math.round(base), d=target-r; go(d>.08?r+1:d<-.08?r-1:r); });
+addEventListener('wheel',e=>{ if(e.target.closest&&e.target.closest('input')) return; e.preventDefault(); if(locked) return;
+  target=clamp(target+e.deltaY*(e.deltaMode?0.05:0.0014),0,LAST); clearTimeout(snapTimer);
+  const dir=Math.sign(e.deltaY); snapTimer=setTimeout(()=>{ const f=target-Math.floor(target);
+    go(dir>0?(f>.15?Math.ceil(target):Math.floor(target)):(f<.85?Math.floor(target):Math.ceil(target))); },140); },{passive:false});
+addEventListener('keydown',e=>{ if(document.activeElement&&document.activeElement.tagName==='INPUT') return;
+  if(['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)){ e.preventDefault(); go(Math.round(target)+1); }
+  if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){ e.preventDefault(); go(Math.round(target)-1); } });
+$('#hint').addEventListener('click',()=>go(Math.round(target)+1));
+let mouseDown=false;
+stage.addEventListener('pointerdown',e=>{ if(locked||e.pointerType!=='mouse'||isUI(e.target)) return; mouseDown=true; base=target; y0=e.clientY; });
+addEventListener('pointermove',e=>{ if(mouseDown) target=clamp(base+(y0-e.clientY)/(SH*.55),0,LAST); });
+addEventListener('pointerup',()=>{ if(!mouseDown) return; mouseDown=false; const r=Math.round(base), d=target-r; go(d>.08?r+1:d<-.08?r-1:r); });
+
+/* ---------- booking ---------- */
+const book=$('#book'); let boost=0, bookSpin=0;
+function setBooked(name,animate){ $('#tkName').textContent='— kept for '+name; book.classList.add('done'); boost=2.2; if(animate) bookSpin=1;
+  $('#afterNote').textContent=name+', your cup is booked. See you before it gets cold.'; gl3.writeName(name); }
+$('#form').addEventListener('submit',e=>{ e.preventDefault(); const v=$('#nameIn').value.trim().slice(0,18); if(!v){ $('#nameIn').focus(); return; }
+  try{ localStorage.setItem('kias-cup-name',v); localStorage.setItem('kias-cup-booked','1'); }catch(e){}
+  $('#nameIn').blur(); setBooked(v,true); });
+$('#change').addEventListener('click',()=>{ book.classList.remove('done'); try{ localStorage.removeItem('kias-cup-booked'); }catch(e){} $('#nameIn').focus(); });
+
+/* ---------- loader ---------- */
+let lightT0=-1;
+(function(){
+  const srcs=['img/sign-off.webp','img/sign-on.webp','img/sign-glow.webp','img/night-painted.webp','img/night.webp','img/frame.webp','img/crown.webp','img/the-hardest-gift-i-gave.webp','img/cup-tex.webp','img/her-poster.webp','img/machine.webp','img/machine-fill.webp'];
+  let done=0; const total=srcs.length+1, t0=performance.now(); let shown=0;
+  srcs.forEach(s=>{ const im=new Image(); im.onload=im.onerror=()=>done++; im.src=s; });
+  gl3.ok?gl3.ready.then(()=>done++):done++;
+  // the machine close-up: two espresso streams, the KIAS letters on the cup fill with coffee as the page loads
+  const lcv=$('#lcv'), lc=lcv.getContext('2d'); let LC=null, ph=0, lastT=performance.now(), stop=0, endT=0, LD=1;
+  const SP=[[.4169,.175],[.4746,.1759]], SURF=[.4488,.4424], BAND=[925,1115], LTOP=931, LBOT=1109;
+  const rip=[], drops=[], wisps=[];
+  function lLayout(){ const s=Math.max(SW/900,SH/1600); LC={x:(SW-900*s)/2,y:(SH-1600*s)/2,w:900*s,h:1600*s,s,sw:SW,sh:SH}; LD=Math.min(2,devicePixelRatio||1);
+    setRect($('#lmA'),LC); setRect($('#lmB'),{x:LC.x,y:LC.y+BAND[0]*s,w:LC.w,h:(BAND[1]-BAND[0])*s}); lcv.width=SW*LD; lcv.height=SH*LD; setRect(lcv,{x:0,y:0,w:SW,h:SH});
+    $('#lv').style.transformOrigin=`${(LC.x+SURF[0]*LC.w).toFixed(0)}px ${(LC.y+.6*LC.h).toFixed(0)}px`; }
+  const P=(f)=>[LC.x+f[0]*LC.w, LC.y+f[1]*LC.h];
+  (function tick(){ if(!SW){ requestAnimationFrame(tick); return; } if(!LC||LC.sw!==SW||LC.sh!==SH) lLayout();
+    const t=performance.now(), dt=Math.min(.05,(t-lastT)/1000); lastT=t; ph+=dt;
+    const real=done/total, tmin=clamp((t-t0)/3400); shown=Math.max(shown,Math.min(real,tmin));
+    $('#pcN').textContent=String(Math.round(shown*100)).padStart(3,'0');
+    // letters fill from the bottom with a gentle wave
+    const lvl=LBOT-(LBOT-LTOP+4)*shown, h=BAND[1]-BAND[0], pts=['0% 100%'];
+    for(let i=0;i<=24;i++){ const x=i/24, y=lvl-BAND[0]+Math.sin(x*14+ph*5)*2.4*(shown<1?1:.2)+Math.sin(x*31-ph*3)*1; pts.push(`${(x*100).toFixed(1)}% ${(y/h*100).toFixed(2)}%`); }
+    pts.push('100% 100%'); $('#lmB').style.clipPath=`polygon(${pts.join(',')})`;
+    // slow push-out of the camera
+    $('#lv').style.transform=`scale(${(1.1-.1*eOut(clamp((t-t0)/4200))).toFixed(4)})`;
+    // streams
+    if(shown>=1&&!endT) endT=t; stop=endT?clamp((t-endT)/450):0;
+    lc.setTransform(LD,0,0,LD,0,0); lc.clearRect(0,0,SW,SH);
+    const [sx2,sy2]=P(SURF), sw=LC.w*.011;
+    SP.forEach(([fx,fy],k)=>{ const [x0,y0]=P([fx,fy]); const top=y0+(sy2-y0)*stop, x1=sx2+(k?3:-3)*LC.s; if(stop>=1) return;
+      const g=lc.createLinearGradient(0,y0,0,sy2); g.addColorStop(0,'#3a1c0b'); g.addColorStop(.5,'#5a2e14'); g.addColorStop(1,'#7a4220');
+      lc.beginPath(); const n=18;
+      for(let i=0;i<=n;i++){ const u=i/n, y=top+(sy2-top)*u, xm=x0+(x1-x0)*u*u+Math.sin(ph*9+u*7+k*2)*.6*u, wdt=sw*(1-.35*u)*(1-.5*stop); lc.lineTo(xm-wdt/2,y); }
+      for(let i=n;i>=0;i--){ const u=i/n, y=top+(sy2-top)*u, xm=x0+(x1-x0)*u*u+Math.sin(ph*9+u*7+k*2)*.6*u, wdt=sw*(1-.35*u)*(1-.5*stop); lc.lineTo(xm+wdt/2,y); }
+      lc.closePath(); lc.fillStyle=g; lc.fill();
+      lc.globalAlpha=.55; lc.strokeStyle='#d39a62'; lc.lineWidth=Math.max(.6,sw*.18); lc.setLineDash([sw*2.2,sw*3.4]); lc.lineDashOffset=-ph*LC.h*.22;
+      lc.beginPath(); for(let i=0;i<=n;i++){ const u=i/n, y=top+(sy2-top)*u, xm=x0+(x1-x0)*u*u+Math.sin(ph*9+u*7+k*2)*.6*u-sw*.18; i?lc.lineTo(xm,y):lc.moveTo(xm,y); } lc.stroke(); lc.setLineDash([]); lc.globalAlpha=1;
+      if(Math.random()<dt*7&&stop<1) rip.push({x:x1,y:sy2,r:0}); });
+    // ripples on the coffee surface
+    for(let i=rip.length-1;i>=0;i--){ const r=rip[i]; r.r+=dt*LC.w*.09; const a=1-r.r/(LC.w*.11); if(a<=0){rip.splice(i,1);continue;}
+      lc.globalAlpha=a*.45; lc.strokeStyle='#c58b55'; lc.lineWidth=1; lc.beginPath(); lc.ellipse(r.x,r.y,r.r,r.r*.22,0,0,6.283); lc.stroke(); }
+    // steam from the cup
+    if(Math.random()<dt*9) wisps.push({x:sx2+(Math.random()-.5)*LC.w*.18,y:sy2-LC.w*.02,r:LC.w*.03,life:0,max:2.6+Math.random(),s:Math.random()*6});
+    for(let i=wisps.length-1;i>=0;i--){ const q=wisps[i]; q.life+=dt; if(q.life>q.max){wisps.splice(i,1);continue;} const u=q.life/q.max;
+      q.y-=LC.w*.05*dt; q.x+=Math.sin(ph*1.2+q.s+u*3)*LC.w*.012*dt; q.r+=LC.w*.025*dt; lc.globalAlpha=.16*Math.sin(Math.PI*u); lc.drawImage(sprite,q.x-q.r,q.y-q.r*1.3,q.r*2,q.r*2.6); }
+    lc.globalAlpha=1;
+    if(stop>=1&&t-endT>1100){ setTimeout(()=>{ $('#loader').classList.add('gone'); locked=false; lightT0=performance.now(); },100); return; }
+    requestAnimationFrame(tick); })();
+})();
+
+/* sign light: fluorescent start-up, then a slow breath with the odd stutter */
+const FLK=[[0,0],[.18,0],[.2,.85],[.24,.05],[.34,0],[.52,0],[.54,.55],[.57,.15],[.62,1],[.65,.3],[.69,1],[.73,.75],[.78,1]];
+function flicker(t){ if(t<0) return 0; if(reduce) return 1; const s=t/1.6; if(s<FLK[FLK.length-1][0]){ for(let i=1;i<FLK.length;i++) if(s<FLK[i][0]){ const [a,va]=FLK[i-1],[b,vb]=FLK[i]; return lerp(va,vb,(s-a)/(b-a)); } }
+  const k=t%7.3; const stut=(k>6.9&&k<6.97)||(k>7.05&&k<7.1)?.55:1; return (0.93+0.07*Math.sin(t*1.7))*stut; }
+
+/* ---------- render ---------- */
+const vid=$('#vid'), wordT=$('#wordT');
+let c4=-.15, c8=-.2, lastR=-1, nightT0=-1;
+const sp={x:0,y:0,w:100,vx:0,vy:0,vw:0,init:false}; let squash=0, sqV=0, wasRest=false;
+function op(el,o){ el.style.opacity=o; el.style.visibility=o<.005?'hidden':'visible'; }
+function cupTarget(t){
+  const i=Math.floor(clamp(t,0,LAST-1e-6)), f=t-i, e=ease(f), A=K[i], B=K[Math.min(LAST,i+1)], tr=TR[i]||{};
+  const bump=Math.sin(Math.PI*f), es=.5-.5*Math.cos(Math.PI*f);   // sine ease for rotations: no snap at either end
+  const bank=-(B.x-A.x)/SW*38*bump;                                // lean into the turn, like a thrown cup
+  return {x:lerp(A.x,B.x,e), y:lerp(A.y,B.y,e)+(tr.arc||0)*SH*bump, w:Math.exp(lerp(Math.log(A.w),Math.log(B.w),e))*(1+.1*bump),
+    yaw:lerp(A.yaw,B.yaw,es)+(tr.spin||0)*360*es, pitch:lerp(A.pitch,B.pitch,es)+(tr.flip||0)*360*es+22*bump, roll:lerp(A.roll,B.roll,es)+bank,
+    rest:f<.02?!!A.rest:f>.98?!!B.rest:false, still:(f<.02&&A.still)||(f>.98&&B.still)};
+}
+function render(dt){
+  // scene clocks
+  if(Math.abs(p-4)<.05) c4=Math.min(1.2,c4+dt/(reduce?.01:4.2)); else if(p<3.7||p>4.3) c4=Math.max(-.15,c4-dt*1.5); if(p>4.6) c4=1.2;
+  if(Math.abs(p-8)<.05) c8=Math.min(2,c8+dt/(reduce?.01:2.8)); else if(p<7.7) c8=Math.max(-.2,c8-dt*1.6); if(p>8.4&&c8<1) c8=1;
+  const t4=clamp(c4), t8=clamp(c8);
+  const offs={};
+  for(const [n,a,b] of RANGES){ let o=0; if(p<a) o=Math.min(1,a-p); else if(p>b) o=Math.max(-1,b-p); offs[n]=o;
+    L[n].style.transform=`translate3d(0,${(o*SH).toFixed(1)}px,0)`; L[n].style.visibility=Math.abs(o)>=.999?'hidden':'visible'; }
+  for(const el of $$('.panel')) el.classList.toggle('in',Math.abs(p-(+el.dataset.i))<.4);
+  book.style.pointerEvents=Math.abs(p-10)<.3?'auto':'none';
+  const now=performance.now()/1000;
+
+  // 0 → 1 → 2 · sign lights, camera pans down to the painting, painting grows into the café
+  { const pan=ease(clamp(p))*PAN*SH; $('#pan').style.transform=`translate3d(0,${-pan}px,0)`;
+    const Ls=lightT0<0?0:flicker(now-lightT0/1000); op($('#sOn'),Ls); op($('#sGlow'),Ls*.9);
+    const k=ease(clamp(p-1)); const f0={...R.f0,y:R.f0.y+PAN*SH}; const big={...R.big,y:R.big.y+pan};
+    const win=lr(f0,big,k); setRect($('#w0'),win); setFrame($('#g0'),win);
+    const c0={...R.c0,y:R.c0.y+pan}; const img=lr(f0,c0,k), rel={x:img.x-win.x,y:img.y-win.y,w:img.w,h:img.h};
+    for(const id of ['#i0p','#i0r','#nDark','#nGlow']) setRect($(id),rel);
+    const rr=$('#i0r'); rr.style.opacity=sm(1.05,1.4,p); rr.style.clipPath=`circle(${(sm(1.1,1.95,p)*rel.h*1.15).toFixed(1)}px at 70.3% 25%)`;
+    if(p>1.75&&nightT0<0) nightT0=now; if(p<1.2) nightT0=-1;
+    const tn=(now-nightT0)*1.15, kb=tn%4.6, BUR=[1,.15,.95,.08,.6,1,.2,1,.9,.3,1];
+    const Ln=nightT0<0?0:(tn>3&&kb>3.55&&kb<3.55+BUR.length/30?BUR[Math.floor((kb-3.55)*30)]*(.95+.05*Math.random()):flicker(tn));
+    $('#nDark').style.background='radial-gradient(ellipse 7% 9% at 70.3% 25%,rgba(0,0,0,.88),rgba(0,0,0,0) 100%)';
+    op($('#nDark'),(1-Ln)*sm(1.3,1.8,p)*1.1); op($('#nGlow'),Ln*.85*sm(1.5,2,p));
+    op($('#t0'),1-sm(0,.3,p)); op($('#sh0'),1-sm(0,.4,p)); op($('#t1'),sm(.65,1,p)*(1-sm(1,1.3,p))); op($('#pl0'),1-sm(1,1.25,p));
+    op($('#t2'),sm(1.65,2,p)); op($('#sh2'),sm(1.5,2,p)); }
+
+  // 4 · the coronation finishes, and she opens her eyes
+  const lower=sm(.06,.8,t4);
+  const d=CROWN_HI*(1-ease(lower)) + CROWN_LO*Math.sin(Math.PI*sm(.62,1,t4))*.0 + CROWN_LO*sm(.62,.86,t4);
+  warp.draw(d,0);
+  op($('#cGlow'),Math.sin(sm(.6,1,t4)*Math.PI)*.9+.15*sm(.9,1,t4)); op($('#t4h'),sm(.84,1,t4));
+  const bow=Math.sin(sm(.86,1.08,c4)*Math.PI);
+
+  // 6 → 7 · the painting wakes
+  { const k=ease(clamp(p-6)); const win=lr(R.f6,R.v,k); setRect($('#w6'),win); setFrame($('#g6'),win); op($('#g6'),1-sm(6.35,6.8,p)); op($('#w6'),1-sm(6.75,7,p));
+    const img=lr({x:R.f6.x,y:R.f6.y,w:R.f6.w,h:R.f6.h},R.p6,k); setRect($('#i6'),{x:img.x-win.x,y:img.y-win.y,w:img.w,h:img.h});
+    const vk=ease(sm(6.3,7,p)), rad=vk*Math.hypot(R.v.w,R.v.h)*1.1, fe=SW*.18; op($('#vbox'),sm(6.3,6.6,p));
+    const mk=`radial-gradient(circle at ${R.face.x.toFixed(1)}px ${R.face.y.toFixed(1)}px, #000 ${rad.toFixed(1)}px, transparent ${(rad+fe).toFixed(1)}px)`;
+    vid.style.webkitMaskImage=mk; vid.style.maskImage=mk; vid.style.clipPath='none';
+    op($('#t6'),1-sm(6,6.35,p)); op($('#sh6'),1-sm(6.1,6.5,p));
+    op($('#t7'),sm(6.65,7,p)); op($('#sh7'),sm(6.6,7,p)); op($('#t7b'),sm(6.75,7,p)); op($('#sh7b'),sm(6.7,7,p));
+    if(p>5.4&&p<8.6){ if(vid.paused){ const pr=vid.play(); if(pr&&pr.catch) pr.catch(()=>{}); } } else if(!vid.paused) vid.pause(); }
+
+  // 8 · the almost-touch sparks, the cup is born beneath it, steam writes KIAS, then the painting becomes sculpture
+  const flash=sm(.02,.16,t8)*(1-sm(.16,.5,t8)), glowS=sm(.3,.6,t8)*.35*(1-sm(.6,1,t8)), rise=ease(sm(.18,.68,t8)), to3d=0;
+  const part=ease(sm(.14,.7,t8)), breathe=sm(.7,1,t8)*Math.sin(now*.9)*.12, leave=clamp(p-8)*1.6;
+  const sep=(K[8].w*.62)*(part*(1+breathe)+leave);
+  { const sz=SW*(.12+.5*flash+.08*glowS*(1+.15*Math.sin(now*3))); setRect($('#spark'),{x:R.gx-sz/2,y:R.gy-sz/2+offs.hands*0,w:sz,h:sz}); op($('#spark'),Math.max(flash,glowS)*(1-.6*to3d));
+    const rr=sm(.05,.55,t8), rs=SW*(.05+.9*rr); setRect($('#ring'),{x:R.gx-rs/2,y:R.gy-rs/2,w:rs,h:rs}); op($('#ring'),(1-rr)*sm(.04,.1,t8)); }
+  const enter=clamp(8-p), orbit=enter*.9+Math.sin(now*.35)*.32*sm(.6,1,t8)+(p>8?(p-8)*.9:0);
+  if(gl3.ok) gl3.setHands(1-sm(.3,1,Math.abs(offs.hands)),orbit,sep,offs.hands*SH);
+
+  // the cup: target pose, then a springy follow so it lags, overshoots and lands
+  const tg=cupTarget(p);
+  if(p>7&&p<9){ const near=clamp((1-Math.abs(p-8))*1.6); tg.y+=(1-rise)*SH*.22*near; tg.w*=1-(1-rise)*.7*near; tg.yaw+=orbit/D2R+(1-rise)*400*near+Math.sin(now*.6)*18*rise*near; tg.roll+=Math.sin(now*.8)*6*rise*near; }
+  if(Math.abs(p-4)<.5) tg.pitch-=16*bow;
+  if(p>9.5){ const bd=book.classList.contains('done')?1:0; tg.y=lerp(tg.y,SH*.24,bd*sm(9.5,10,p)); tg.w*=1-.25*bd*sm(9.5,10,p); }
+  const nearI=1-sm(0,.22,Math.abs(p-Math.round(p)));
+  if(!tg.rest&&!tg.still){ tg.y+=Math.sin(now*1.1)*tg.w*.06*nearI; tg.x+=Math.sin(now*.7)*tg.w*.03*nearI; tg.yaw+=Math.sin(now*.45)*24*nearI; tg.pitch+=Math.sin(now*.8+1)*7*nearI; tg.roll+=Math.sin(now*.6)*5*nearI; }
+  bookSpin=Math.max(0,bookSpin-dt*.55); tg.yaw+=360*eOut(1-bookSpin)*(bookSpin>0?1:0);
+  if(!sp.init){ Object.assign(sp,{x:tg.x,y:tg.y,w:tg.w,init:true}); }
+  const k1=95, c1=2*Math.sqrt(k1)*.74;
+  sp.vx+=((tg.x-sp.x)*k1-sp.vx*c1)*dt; sp.vy+=((tg.y-sp.y)*k1-sp.vy*c1)*dt; sp.vw+=((tg.w-sp.w)*k1-sp.vw*c1*1.3)*dt;
+  sp.x+=sp.vx*dt; sp.y+=sp.vy*dt; sp.w+=sp.vw*dt;
+  const lean=clamp(-sp.vx/SW*28,-35,35), tip=clamp(sp.vy/SH*22,-30,30);
+  // landing squash
+  if(tg.rest&&!wasRest){ sqV-=Math.min(2.2,Math.abs(sp.vy)/SH*2.5+.6); } wasRest=tg.rest;
+  sqV+=(-squash*260-sqV*14)*dt; squash+=sqV*dt;
+  let cupO=1; if(p>9.92) cupO=1;
+  const pose={x:sp.x,y:sp.y,w:sp.w,yaw:tg.yaw,pitch:tg.pitch+tip,roll:tg.roll+lean};
+  if(gl3.ok){ gl3.setCup(pose,cupO,clamp(squash*.06,-.12,.12));
+    const restO=tg.rest?1:0; gl3.setShadow(sp.x,sp.y+sp.w*CUPH/2,sp.w,restO*.55*(1-sm(0,.2,Math.abs(p-Math.round(p)))));
+    const crm=[3,5,9].includes(Math.round(p))?1-sm(.3,.5,Math.abs(p-Math.round(p))):0, pho=Math.max(1-sm(.2,.6,Math.abs(p-2)),1-sm(.2,.6,Math.abs(p-7)));
+    gl3.light(lerp(lerp(.95,1.25,crm),.56,pho)); }
+
+  // steam word in the hands scene
+  { const ho=offs.hands*SH, fs=SW*.17;
+    wordT.setAttribute('x',R.gx); wordT.setAttribute('y',R.gy-SW*.2*CUPH*.5-SH*.04+ho); wordT.setAttribute('font-size',fs);
+    const wk=sm(.55,1,t8); wordT.setAttribute('stroke-dashoffset',(600*(1-wk)).toFixed(1)); wordT.setAttribute('fill-opacity',(.55*sm(.75,1,t8)).toFixed(2));
+    $('#word').style.opacity=1-Math.abs(offs.hands); }
+
+  // steam rises from the lid while the cup is upright and settled
+  if(gl3.ok&&gl3.cupG.visible){ const up=gl3.upY(), calm=1-sm(.05,.3,Math.abs(target-p));
+    if(up>.9&&calm>.2&&!(p>5.5&&p<7.5)&&!(p>7.5&&p<8.5&&rise<.97)){ const tip2=gl3.project({x:0,y:.57,z:0}); const cream=[3,5,9].includes(Math.round(p))&&Math.abs(p-Math.round(p))<.4;
+      emit(tip2.x,tip2.y,sp.w,(cream?3:6)*(1+boost)*calm,dt,(cream?.12:.26)); } }
+  if(Math.abs(target-p)>.25) parts.length=0;
+  boost=Math.max(0,boost-dt*.8);
+  drawSteam(dt);
+  if(gl3.ok) gl3.render();
+
+  // chrome
+  const rnd=Math.round(p);
+  if(rnd!==lastR){ lastR=rnd; $('#lbl').textContent=String(rnd).padStart(2,'0')+' / 10 — '+LABELS[rnd]; $('#hint').innerHTML=HINTS[rnd]?HINTS[rnd].replace('↑','<i>↑</i>'):''; $('#sideNum').textContent=String(rnd).padStart(2,'0'); }
+  stage.classList.toggle('light',[3,5,9].includes(rnd)&&Math.abs(p-rnd)<.45);
+  $('#prog').style.width=(p/LAST*100).toFixed(2)+'%';
+  $('#foot').style.opacity=1-sm(9.6,10,p)*.6;
+}
+let last=performance.now();
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; T+=dt;
+  p+=(target-p)*(1-Math.exp(-dt*(touching||mouseDown?14:4.6))); if(Math.abs(target-p)<.0005) p=target;
+  render(dt); requestAnimationFrame(frame); }
+addEventListener('resize',layout); layout(); requestAnimationFrame(frame);
+window.__go=n=>{ locked=false; target=n; p=n; };
+window.__state=()=>({p,c4,c8});
+</script>
+</body>
+</html>
